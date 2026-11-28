@@ -18,7 +18,7 @@ cargo run --release --example basic
 cargo run --release --example cadence
 ```
 
-The current development version is `0.1.1`; registry publication is confirmed by its version tag and release:
+The current development version is `0.1.2`. The registry installation uses:
 
 ```toml
 [dependencies]
@@ -120,7 +120,7 @@ Core APIs include `cpu::CpuTimes`, `memory::Memory`, `process::{ProcessId, Proce
 The opt-in `dylib` feature provides the system boundary used by Project Z plugin runtimes. It opens trusted libraries, resolves raw symbol addresses and explicitly closes references without requiring `std`, a Rust allocator or another crate. The wrapper does not allocate Rust memory; the OS loader and native initializers can allocate their own memory.
 
 ```toml
-zsys = { version = "0.1.1", default-features = false, features = ["dylib"] }
+zsys = { version = "0.1.2", default-features = false, features = ["dylib"] }
 ```
 
 `dylib::Library` keeps the native mapping loaded when its Rust handle is dropped. Its unsafe `close` operation is only valid after all code, data, callbacks and background work requiring that reference have stopped. The narrow path API accepts `CStr`; Windows also provides validated UTF-16 `open_wide`. Unsupported targets and static musl builds return `dylib::Error::Unsupported`. This capability does not add Windows/macOS telemetry collectors.

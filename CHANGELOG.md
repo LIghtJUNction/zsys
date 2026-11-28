@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.2
 
 - Share Windows handle-based private file inspection and protection through `windows::privacy`, under the existing `std` feature and without new dependencies.
 - Preserve separate read-only checks, DACL-only reprotection and owner initialization for exclusively created objects. Make directory inheritance an explicit caller policy.
