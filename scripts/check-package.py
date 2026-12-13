@@ -20,6 +20,9 @@ for filename in ("Cargo.lock", "benchmarks/Cargo.lock"):
     if len(own) != 1 or own[0]["version"] != version:
         raise SystemExit(f"{filename} disagrees with Cargo.toml")
 bench = tomllib.loads((root / "benchmarks/Cargo.toml").read_text())
-if bench["dependencies"]["sysinfo"]["version"] != "=0.40.3":
-    raise SystemExit("comparison must remain pinned to sysinfo =0.40.3")
+if bench["dependencies"]["sysinfo"]["version"] != "=0.40.4":
+    raise SystemExit("comparison must remain pinned to sysinfo =0.40.4")
+locked = [p for p in lock["package"] if p["name"] == "sysinfo"]
+if len(locked) != 1 or locked[0]["version"] != "0.40.4":
+    raise SystemExit("benchmark lockfile must agree with the exact sysinfo pin")
 print(f"zsys {version}: no runtime/build dependencies; manifests and lockfiles agree")
