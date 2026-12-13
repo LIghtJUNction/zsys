@@ -16,6 +16,7 @@ import tempfile
 import subprocess
 import sys
 import time
+import tomllib
 
 SCOPES = {
     'memory': ('matched', 'RAM total/available/free/used and swap total/free; both read every call'),
@@ -38,6 +39,22 @@ SCOPES = {
     'cold_process_all': ('matched_core', 'Construct, collect and drop all-process collectors; warm OS caches'),
     'cold_basic': ('matched_core', 'Construct, collect and drop CPU/RAM/process collectors; warm OS caches; initial CPU usage has no valid delta'),
 }
+
+def sysinfo_metadata(root):
+    """Describe the checkout's benchmark dependency, not an unverified binary."""
+    manifest = tomllib.loads((root / 'benchmarks/Cargo.toml').read_text())
+    lock = tomllib.loads((root / 'benchmarks/Cargo.lock').read_text())
+    dependency = manifest['dependencies']['sysinfo']
+    packages = [p for p in lock['package'] if p['name'] == 'sysinfo']
+    if len(packages) != 1 or dependency['version'] != '=' + packages[0]['version']:
+        raise ValueError('sysinfo benchmark manifest and lockfile disagree')
+    return {
+        'sysinfo': packages[0]['version'],
+        'sysinfo_features': dependency.get('features', []),
+        'sysinfo_default_features': dependency.get('default-features', True),
+        'sysinfo_metadata_source': 'benchmark manifest and lockfile; binary dependency provenance not verified',
+    }
+
 
 def main():
     p = argparse.ArgumentParser()
@@ -96,9 +113,7 @@ def main():
             'meminfo': read('/proc/meminfo'),
             'rustc': command('rustc', '-Vv'),
             'cargo': command('cargo', '-V'),
-            'sysinfo': '0.40.3',
-            'sysinfo_features': ['system', 'network', 'disk'],
-            'sysinfo_default_features': False,
+            **sysinfo_metadata(root),
             'profile': 'release; thin LTO; codegen-units=1',
             'rustflags': os.environ.get('RUSTFLAGS', ''),
             'samples': a.samples, 'paced_samples': a.paced_samples, 'repeats': a.repeats,
